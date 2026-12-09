@@ -55,6 +55,12 @@ public class OperationSchedule {
         } else {
             logger.warn("Burgenland service is not active.");
         }
+
+        if(isServiceActive("fs-ca")) {
+            updateCarinthia();
+        } else {
+            logger.warn("Carinthia service is not active.");
+        }
     }
 
     private void updateTyrol() {
@@ -97,6 +103,15 @@ public class OperationSchedule {
         logger.info("Updating Lower Austria operations...");
         try {
             apiOperationService.getOperationListLowerAustria();
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+        }
+    }
+
+    private void updateCarinthia() {
+        logger.info("Updating Carinthia operations...");
+        try {
+            apiOperationService.getOperationListCarinthia();
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }

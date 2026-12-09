@@ -108,6 +108,8 @@ public class OperationVariableServiceImpl implements OperationVariableService {
                 return "Lower Austria";
             case "bg", "burgenland", "bl":
                 return "Burgenland";
+            case "ca", "carinthia":
+                return "Carinthia";
             default:
                 return null;
         }
@@ -128,6 +130,8 @@ public class OperationVariableServiceImpl implements OperationVariableService {
                 return "lower-austria";
             case "bg", "burgenland", "bl":
                 return "burgenland";
+            case "ca", "carinthia":
+                return "carinthia";
             default:
                 return null;
         }

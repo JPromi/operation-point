@@ -151,7 +151,7 @@ public class LocationStatisticResponseMapper {
             case "Burgenland":
                 return "bl";
             case "Carinthia":
-                return "ct";
+                return "ca";
             case "Lower Austria":
                 return "la";
             case "Upper Austria":

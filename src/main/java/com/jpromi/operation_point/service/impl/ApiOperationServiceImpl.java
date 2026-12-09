@@ -1,6 +1,7 @@
 package com.jpromi.operation_point.service.impl;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jpromi.operation_point.enums.ServiceOriginEnum;
 import com.jpromi.operation_point.entity.*;
@@ -29,6 +30,9 @@ import java.io.InputStream;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 public class ApiOperationServiceImpl implements ApiOperationService {
@@ -213,6 +217,63 @@ public class ApiOperationServiceImpl implements ApiOperationService {
 
         } catch (Exception e) {
             throw new RuntimeException("Error fetching operations from Tyrol API", e);
+        }
+    }
+
+    @Override
+    public void getOperationListCarinthia() {
+        try {
+            // get data from API
+            String result = fetchClient(
+                    "https://alarmierungen.feuerwehr-ktn.at/",
+                    String.class,
+                    MediaType.TEXT_PLAIN
+            );
+
+            Pattern pattern = Pattern.compile("\\bvar\\s+cfg\\s*=\\s*[\"']([^\"']+)[\"']");
+            Matcher matcher = pattern.matcher(result);
+
+            if (matcher.find()) {
+                String base64 = matcher.group(1);
+
+                // decode String
+                byte[] decodedBytes = Base64.getDecoder().decode(base64);
+                String decodedString = new String(decodedBytes);
+
+
+                // map String to Object
+                try {
+                    ObjectMapper mapper = new ObjectMapper();
+                    mapper.configure(
+                            DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES,
+                            false
+                    );
+
+                    ApiOperationCarinthiaResponse data = mapper.readValue(
+                            decodedString,
+                            ApiOperationCarinthiaResponse.class
+                    );
+
+                    // order List
+                    List<ApiOperationCarinthiaResponse.Alert> orderedOperations = getOrderedCarinthiaOperations(data);
+                    List<Operation> operations = new ArrayList<>();
+
+                    for (ApiOperationCarinthiaResponse.Alert alert : orderedOperations) {
+                        operations.add(updateSavedOperationCarinthia(alert));
+                    }
+
+                    checkVanishedOperations(operations, ServiceOriginEnum.CA_LFV_PUB);
+                } catch (Exception e) {
+                    throw new RuntimeException("Error while parsing Carinthia API Data: ", e);
+                }
+
+
+            } else {
+                throw new RuntimeException("Error getting data from Carinthia API");
+            }
+
+        } catch (Exception e) {
+            throw new RuntimeException("Error fetching operations from Carinthia API", e);
         }
     }
 
@@ -1089,6 +1150,133 @@ public class ApiOperationServiceImpl implements ApiOperationService {
             return name.substring(name.lastIndexOf("(") + 1, name.lastIndexOf(")")).trim();
         } else {
             return null;
+        }
+    }
+
+    // Carinthia
+    private List<ApiOperationCarinthiaResponse.Alert> getOrderedCarinthiaOperations(ApiOperationCarinthiaResponse response) {
+        List<ApiOperationCarinthiaResponse.Alert> operations = new ArrayList<>();
+        
+        // add Operations
+        for (List<ApiOperationCarinthiaResponse.Alert> alerts : response.getAlerts().values()) {
+            operations.addAll(alerts);
+        }
+
+        // return order list
+        return operations.stream()
+                .sorted(Comparator.comparing(ApiOperationCarinthiaResponse.Alert::getSorting))
+                .toList();
+    }
+
+    private Operation updateSavedOperationCarinthia(ApiOperationCarinthiaResponse.Alert alert) {
+        // ignore none FW operations
+        if (!"FW".equals(alert.getOrg())) {
+            return null;
+        }
+
+        // search for Operation
+        Optional<Operation> operationPresent = operationRepository.findByCaId(alert.getId());
+
+        if (operationPresent.isPresent()) {
+            // operation present
+            Operation operation = operationPresent.get();
+
+            // Note:
+            // - DO NOT UPDATE DATE FROM TIMESTAMP
+            // - DO NOT UPDATE DISTRICT
+            // - Only update ended, firedepartments,...
+
+            // update Firedeparments
+            Optional<OperationFiredepartment> opFdState = operation.getFiredepartments()
+                    .stream()
+                    .filter(fd -> fd.getFiredepartment().getName().equals(alert.getDepartment()))
+                    .findFirst();
+
+            if (opFdState.isPresent()) {
+                OperationFiredepartment opFd = opFdState.get();
+
+                if (opFd.getInTime() != null) {
+                    opFd.setInTime(OffsetDateTime.now());
+                }
+            } else {
+                Firedepartment firedepartment = createFiredepartmentIfNotExists(
+                        Firedepartment.builder()
+                                .name(alert.getDepartment())
+                                .friendlyName(alert.getDepartment())
+                                .addressFederalState("Carinthia")
+                                .build()
+                );
+
+                operation.getFiredepartments().add(
+                        OperationFiredepartment.builder()
+                                .dispoTime(
+                                    Instant
+                                        .ofEpochMilli(alert.getTs())
+                                        .atZone(ZoneId.of("Europe/Vienna"))
+                                        .toOffsetDateTime()
+                                )
+                                .operation(operation)
+                                .firedepartment(firedepartment)
+                                .build()
+                );
+            }
+
+            // set End time
+            if (Boolean.TRUE.equals(alert.getEnded())
+                    && operation.getEndTime() == null) {
+                operation.setEndTime(OffsetDateTime.now());
+            }
+
+            return operationRepository.save(operation);
+
+        } else {
+            // operation needs to be created
+            Operation operation = Operation.builder()
+                    .caId(alert.getId())
+                    .alarmText(alert.getType())
+                    .location(alert.getDistrict())
+                    .startTime(
+                            Instant
+                                    .ofEpochMilli(alert.getTs())
+                                    .atZone(ZoneId.of("Europe/Vienna"))
+                                    .toOffsetDateTime()
+                    )
+                    .district(alert.getDistrict())
+                    .federalState("Carinthia")
+                    .firedepartments(new ArrayList<>())
+                    .units(new ArrayList<>())
+                    .serviceOrigin(ServiceOriginEnum.CA_LFV_PUB)
+                    .build();
+
+            // Add Firedepartment
+            Firedepartment firedepartment = createFiredepartmentIfNotExists(
+                    Firedepartment.builder()
+                            .name(alert.getDepartment())
+                            .friendlyName(alert.getDepartment())
+                            .addressFederalState("Carinthia")
+                            .build()
+            );
+
+            operation.getFiredepartments().add(
+                    OperationFiredepartment.builder()
+                            .dispoTime(
+                                    Instant
+                                        .ofEpochMilli(alert.getTs())
+                                        .atZone(ZoneId.of("Europe/Vienna"))
+                                        .toOffsetDateTime()
+                            )
+                            .operation(operation)
+                            .firedepartment(firedepartment)
+                            .build()
+            );
+
+            // check if Operations is ended
+            if (Boolean.TRUE.equals(alert.getEnded())) {
+                operation.setEndTime(OffsetDateTime.now());
+            }
+
+            return operationRepository.save(operation);
+
         }
     }
 

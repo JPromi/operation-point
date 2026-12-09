@@ -21,6 +21,7 @@ public interface OperationRepository extends JpaRepository<Operation, Long> {
     Optional<Operation> findByStHash(String stHash);
     Optional<Operation> findByTyEventId(String tyEventId);
     Optional<Operation> findByLaSysId(String laSysId);
+    Optional<Operation> findByCaId(String caId);
 
     List<Operation> findByServiceOriginAndLastSeenNull(ServiceOriginEnum serviceOrigin);
 

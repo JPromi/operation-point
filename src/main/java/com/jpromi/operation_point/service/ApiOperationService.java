@@ -6,4 +6,5 @@ public interface ApiOperationService {
     void getOperationListUpperAustria();
     void getOperationListStyria();
     void getOperationListTyrol();
+    void getOperationListCarinthia();
 }

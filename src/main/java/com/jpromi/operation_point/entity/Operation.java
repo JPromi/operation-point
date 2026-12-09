@@ -65,6 +65,7 @@ public class Operation {
     private String laWastlPubId; // only Lower Austria (M2......)
     private String laSysId; // only Lower Austria (ELKOS 00000)
     private String laId; // only Lower Austria (-201...)
+    private String caId; // only Carinthia (a91261c...)
 
     @Builder.Default
     private OffsetDateTime updatedAt = OffsetDateTime.now();
