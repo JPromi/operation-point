@@ -41,8 +41,9 @@ Die Daten aus Niederöstrreich stellen in der Regel die Zeiten der einzelnen Res
 | Steiermark       | Reverse Engineering der Einsatzkarte            | [Einsatzkarte](https://einsatzkarte.lfvstmk.at/karte_app_public.html)                                                       |
 | Tirol            | Reverse Engineering der Einsatz App Tirol       | [Aktuelle Einsätze Tirol](https://play.google.com/store/apps/details?id=alarmierung.lfv.his.alarmierungen&hl=de)            |
 | Burgenland       | Reverse Engineering der Einsatzkarte            | [Feurwehreinsatzkarte Burgenland](https://www.lsz-b.at/fuer-einsatzorganisationen/feuerwehr-einsatzkarte/)                  |
+| Kärnten          | Reverse Engineering der Einsatzübersicht        | [Einsatzübersicht Kärnten](https://alarmierungen.feuerwehr-ktn.at/)                                                         |
 
-Für Wien, Salzburg, Kärnten und Vorarlberg gibt es keine öffentliche Schnittstelle, welche einsätze bereitstellt.
+Für Wien, Salzburg und Vorarlberg gibt es keine öffentliche Schnittstelle, welche einsätze bereitstellt.
 
 ### Datenquellen
 - Tirol: https://fastapi.feuerwehr.tirol/extAlarmsTirol/{token}/data
@@ -50,9 +51,9 @@ Für Wien, Salzburg, Kärnten und Vorarlberg gibt es keine öffentliche Schnitts
 - Oberösterreich: https://cf-einsaetze.ooelfv.at/webext2/rss/json_laufend.txt
 - Niederösterreich: https://infoscreen.florian10.info/OWS/wastlMobile/getEinsatzAktiv.ashx
 - Burgenland: https://www.lsz-b.at/fuer-einsatzorganisationen/feuerwehr-einsatzkarte/?tx_lszoperations_operations[action]=bgldData&tx_lszoperations_operations[controller]=Operations
+- Kärnten: https://alarmierungen.feuerwehr-ktn.at/
 - Wien: Nicht verfügbar
 - Salzburg: Nicht verfügbar
-- Kärnten: Nicht verfügbar
 - Vorarlberg: Nicht verfügbar
 
 ## Entwicklung
@@ -75,5 +76,6 @@ Die Swagger-Dokumentation kann unter [`/swagger-ui/index.html`](httsp://api.oper
 | Steiermark       | st, styria         |
 | Tirol            | ty, tyrol          |
 | Burgenland       | bl, bg, burgenland |
+| Kärnten          | ca, carinthia      |
 
 Diese Abkürzungen werden für `/operation/list/{federalState}` verwendet.
