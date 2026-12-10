@@ -1195,7 +1195,7 @@ public class ApiOperationServiceImpl implements ApiOperationService {
             if (opFdState.isPresent()) {
                 OperationFiredepartment opFd = opFdState.get();
 
-                if (opFd.getInTime() != null) {
+                if (opFd.getInTime() == null && Boolean.TRUE.equals(alert.getEnded())) {
                     opFd.setInTime(OffsetDateTime.now());
                 }
             } else {
