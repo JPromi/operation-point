@@ -1,5 +1,6 @@
 package com.jpromi.operation_point.entity;
 
+import com.jpromi.operation_point.enums.AlarmCategory;
 import com.jpromi.operation_point.enums.ServiceOriginEnum;
 import jakarta.persistence.*;
 import lombok.*;

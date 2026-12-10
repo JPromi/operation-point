@@ -1,5 +1,6 @@
 package com.jpromi.operation_point.model;
 
+import com.jpromi.operation_point.enums.AlarmCategory;
 import com.jpromi.operation_point.enums.ServiceOriginEnum;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -60,6 +61,7 @@ public class OperationResponse {
         private String tyrolOrganization;
         private String tyrolOutOrder;
         private String tyrolCategory;
+        private AlarmCategory category;
     }
 
     @Data

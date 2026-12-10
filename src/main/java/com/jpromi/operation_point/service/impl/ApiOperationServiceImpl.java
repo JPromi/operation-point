@@ -1181,8 +1181,6 @@ public class ApiOperationServiceImpl implements ApiOperationService {
             // operation present
             Operation operation = operationPresent.get();
 
-            operation.setAlarmType(alert.getType().toLowerCase(Locale.ROOT).contains("brand") ? "B" : "T");
-
             // Note:
             // - DO NOT UPDATE DATE FROM TIMESTAMP
             // - DO NOT UPDATE DISTRICT
@@ -1244,7 +1242,6 @@ public class ApiOperationServiceImpl implements ApiOperationService {
                                     .toOffsetDateTime()
                     )
                     .district(alert.getDistrict())
-                    .alarmType(alert.getType().toLowerCase(Locale.ROOT).contains("brand") ? "B" : "T")
                     .federalState("Carinthia")
                     .firedepartments(new ArrayList<>())
                     .units(new ArrayList<>())
