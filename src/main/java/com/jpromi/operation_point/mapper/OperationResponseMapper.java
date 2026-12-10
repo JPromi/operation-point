@@ -1,10 +1,13 @@
 package com.jpromi.operation_point.mapper;
 
 import com.jpromi.operation_point.entity.Operation;
+import com.jpromi.operation_point.enums.AlarmCategory;
 import com.jpromi.operation_point.enums.ServiceOriginEnum;
 import com.jpromi.operation_point.model.FiredepartmentLightResponse;
 import com.jpromi.operation_point.model.OperationResponse;
 import com.jpromi.operation_point.model.UnitLightResponse;
+import com.jpromi.operation_point.service.OperationVariableService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -12,6 +15,15 @@ import java.util.List;
 
 @Component
 public class OperationResponseMapper {
+
+    private final OperationVariableService operationVariableService;
+
+    @Autowired
+    public OperationResponseMapper(
+            OperationVariableService operationVariableService
+    ) {
+        this.operationVariableService = operationVariableService;
+    }
 
     public OperationResponse fromOperation(Operation operation) {
         OperationResponse response = OperationResponse.builder()
@@ -29,6 +41,7 @@ public class OperationResponseMapper {
         response.getAlarm().setTyrolOrganization(operation.getTyAlarmOrganization());
         response.getAlarm().setTyrolOutOrder(operation.getTyAlarmOutOrder());
         response.getAlarm().setTyrolCategory(operation.getTyAlarmCategory());
+        response.getAlarm().setCategory(operationVariableService.getAlarmCategory(operation));
 
         response.getExternalIds().setUpperAustriaId(operation.getUaId());
         response.getExternalIds().setTyrolEventId(operation.getTyEventId());

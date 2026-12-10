@@ -2,6 +2,9 @@ package com.jpromi.operation_point.service.impl;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.jpromi.operation_point.entity.Operation;
+import com.jpromi.operation_point.enums.AlarmCategory;
+import com.jpromi.operation_point.enums.ServiceOriginEnum;
 import com.jpromi.operation_point.service.OperationVariableService;
 import org.springframework.stereotype.Service;
 
@@ -10,7 +13,9 @@ import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @Service
@@ -38,6 +43,69 @@ public class OperationVariableServiceImpl implements OperationVariableService {
             return alarmType; // nur Großbuchstaben, keine Zahl → direkt zurückgeben
         }
         return null;
+    }
+
+    @Override
+    public AlarmCategory getAlarmCategory(Operation operation) {
+        // default
+        if (operation.getAlarmType() != null) {
+            switch (operation.getAlarmType()) {
+                case "B", "BMA", "F" -> {
+                    return AlarmCategory.FIRE;
+                }
+                case "T", "V", "KL" -> {
+                    return AlarmCategory.TECHNICAL;
+                }
+                case "S", "G" -> {
+                    return AlarmCategory.CHEMICAL;
+                }
+                case "SOF", "SD" -> {
+                    return AlarmCategory.SUPPORT;
+                }
+                default -> {
+                    return AlarmCategory.OTHER;
+                }
+            }
+        }
+
+        // Tyrol
+        if (operation.getTyAlarmCategory() != null) {
+            switch (operation.getTyAlarmCategory()) {
+                case "BRANDG", "BRANDK", "EXPLOSION", "BMA", "BSW" -> {
+                    return AlarmCategory.FIRE;
+                }
+                case "TECHNIK", "VERKEHR", "WASSER", "EINSTURZ", "RETTUNG", "BAHN", "FLUG", "STROM" -> {
+                    return AlarmCategory.TECHNICAL;
+                }
+                case "ÖL", "ABC", "GAS" -> {
+                    return AlarmCategory.CHEMICAL;
+                }
+                case "UNTERSTÜTZUNG" -> {
+                    return AlarmCategory.SUPPORT;
+                }
+                default -> {
+                    return AlarmCategory.OTHER;
+                }
+            }
+        }
+
+        // Fallback / Carinthia
+        String[] keywordsFire = {"brand"};
+        String[] keywordsTechnical = {"sturm", "unfall", "hilfe", "rettung", "sichern"};
+        String[] keywordsChemical = {"schadstoff"};
+        String[] keywordsSupport = {"assistenz"};
+
+        if (Arrays.stream(keywordsFire).anyMatch(operation.getAlarmText().toLowerCase(Locale.ROOT)::contains)) {
+            return AlarmCategory.FIRE;
+        } else if (Arrays.stream(keywordsTechnical).anyMatch(operation.getAlarmText().toLowerCase(Locale.ROOT)::contains)) {
+            return AlarmCategory.TECHNICAL;
+        } else if (Arrays.stream(keywordsChemical).anyMatch(operation.getAlarmText().toLowerCase(Locale.ROOT)::contains)) {
+            return AlarmCategory.CHEMICAL;
+        } else if (Arrays.stream(keywordsSupport).anyMatch(operation.getAlarmText().toLowerCase(Locale.ROOT)::contains)) {
+            return AlarmCategory.SUPPORT;
+        } else {
+            return AlarmCategory.UNKNOWN;
+        }
     }
 
     @Override
